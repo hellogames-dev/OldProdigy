@@ -630,6 +630,25 @@
 			}
 		};
 
+		// Newer looks for the stylist, from offline-looks.js.
+		window.offlineLooks.forEach(function(look) {
+			if (items.getItem(look.type, look.ID)) return;
+			items.data[look.type].push(look);
+			items.itemMap[look.type + "-" + look.ID] = look;
+		});
+		items.getItem("hair", 53).metadata.fullURL = new URL("images/no-hair.png", document.baseURI).href;
+		prodigy.assets.appendAssets({
+			"icon-hair-53": { type: "sprite", fullURL: new URL("images/icon-no-hair.png", document.baseURI).href }
+		});
+		// Every look is free.
+		var LOOKS = [ "hair", "hairColor", "eyeColor", "skinColor", "gender", "face" ];
+		LOOKS.forEach(function(type) {
+			items.data[type].forEach(function(look) {
+				look.data.price = 0;
+				if (!look.data.name) look.data.name = window.offlineHairNames[look.ID] || "Classic Style " + look.ID;
+			});
+		});
+
 		// Shops, stocked from offline-shops.js.
 		services.get("6c7-f3d1").dataProvider = {
 			getStore: function(id) {
@@ -656,6 +675,20 @@
 					})
 				} : null ]);
 			}
+		};
+
+		// A shop with items that cost nothing is rejected as invalid, so looks become free after that check.
+		var shops = services.get("6c7-f3d1"),
+			getStore = shops.getStore;
+		shops.getStore = function() {
+			return getStore.apply(shops, arguments).then(function(result) {
+				if (result[1]) result[1].getPages().forEach(function(page) {
+					page.getStoreItems().forEach(function(item) {
+						if (LOOKS.indexOf(item.getType()) >= 0) item.getCost()[0].setAmount(0);
+					});
+				});
+				return result;
+			});
 		};
 
 		// Every service that talked to the "cortex" server: character, bounties, loadouts, runes, battles.
