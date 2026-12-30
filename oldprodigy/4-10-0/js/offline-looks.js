@@ -4,7 +4,7 @@
  * The newest Prodigy redrew all of its faces. 19 and 20 only exist in the new drawing. The new drawings of
  * faces 1-18 are added next to the old ones as 201-218, except Cheerful (15), which is 101.
  * These faces and hairstyles 54-59 are the newest game's own art files: its pieces are stacked like that game
- * does (images/parts-*.png) and colored with its color table (images/look-colors.png) in offline-server.js.
+ * does (images/parts-*.png) and colored with its color table (images/look-colors.png) in offline-art.js.
  * Hair colors 31-44 come from the newest game's color table.
  */
 window.offlineLooks = [
