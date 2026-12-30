@@ -1,0 +1,77 @@
+{
+  "data": {
+    "sentrySampleRate": "0.01",
+    "gameDataVersionOverride": false,
+    "classCodePromptCurriculumBlacklist": [
+      7
+    ],
+    "enableMembershipVideoAd": false,
+    "disableParentAttach5": true,
+    "enableVerboseGameServer": false,
+    "allowedOverrideIps": true,
+    "allOutAttackDisabled": false,
+    "disableTrialMembership": true,
+    "surveyCheckIntervalMinutes": "1",
+    "parentAttachTrial": {
+      "startDate": "March 14, 2019 00:00:00",
+      "endDate": "April 11, 2019 00:00:00",
+      "trialLengthDays": 7,
+      "exclusionLanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    "lockoutTrial": {
+      "startDate": "July 3, 2019 00:00:00",
+      "endDate": "July 19, 2019 00:00:00",
+      "trialLengthDays": 7
+    },
+    "recordingFeatures": {
+      "archives-run": false,
+      "post-tutorial": false
+    },
+    "allowedIps": [
+      "72.138"
+    ],
+    "gameDataPath": "./data/",
+    "enableYouTubeTimeCheck": true,
+    "windowVarBlacklist": [
+      "hack"
+    ],
+    "enabledEvents": {},
+    "googleLoginSettings": {
+      "amazon": false,
+      "google": false
+    },
+    "setFest": "0",
+    "enableVerboseAnalytics": false,
+    "autoAttackDisabled": true,
+    "videoLessonInstantWin": true,
+    "disableMembershipVideoAdDuringSchoolHours": false,
+    "gameDataVersion": "744",
+    "gameClientOverride": false,
+    "phaserPIXI": false,
+    "multiplayerClusterLocations": [],
+    "gameServerRollout": "0",
+    "useServerTimeForVideoLockout": true,
+    "coOpTitanDisabled": false,
+    "splashScreen": "singleImage-293",
+    "removeAssets": true,
+    "experimentLE3LaneC": false,
+    "enableYouTubeAd": false,
+    "experimentLE2": false,
+    "experimentLE3LaneB": true,
+    "remoteLoggingConfig": {
+      "enabled": false,
+      "ip": null
+    }
+  }
+}
