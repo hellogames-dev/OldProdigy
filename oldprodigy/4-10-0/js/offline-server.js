@@ -690,6 +690,34 @@
 			}
 		};
 
+		// Shops, stocked from offline-shops.js.
+		services.get("42f-86bc").dataProvider = {
+			getStore: function(id) {
+				var shop = window.offlineShops[id];
+				return Promise.resolve([ null, shop ? {
+					version: 1,
+					name: shop.name,
+					currencyID: shop.currency,
+					currencyType: "currency",
+					merchantAvatar: {
+						tag: shop.avatar[0],
+						frame: shop.avatar[1],
+						position: { x: shop.avatar[2], y: shop.avatar[3] },
+						scale: { x: shop.avatar[4], y: shop.avatar[4] }
+					},
+					pages: shop.pages.map(function(page, index) {
+						return {
+							btn: { icon: { type: page.icon[0], ID: page.icon[1] }, top: "", bot: page.label },
+							isDefault: index === 0,
+							items: page.items.filter(function(item) { return items.getItem(item[0], item[1]); }).map(function(item) {
+								return { type: item[0], ID: item[1], cost: [ { type: "currency", ID: shop.currency, N: item[2] } ] };
+							})
+						};
+					})
+				} : null ]);
+			}
+		};
+
 		// Every service that talked to the "cortex" server: character, bounties, loadouts, runes, battles.
 		[ "489-fa20", "eb1-a8c7", "ca5-45fb", "560-b335", "849-01aa", "ec7-0306", "a9b-f09b", "33b-7ed2", "523-5b1c" ].forEach(function(id) {
 			var service = services.get(id);
