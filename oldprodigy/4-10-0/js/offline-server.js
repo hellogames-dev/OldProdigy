@@ -706,6 +706,73 @@
 			assets["icon-" + name] = { type: "sprite", fullURL: image("icon-" + name) };
 			prodigy.assets.appendAssets(assets);
 		});
+		// These looks are stacked from Prodigy's own pieces and stay grey until the game colors them with
+		// Prodigy's color table: 6 skin colors, then 44 hair colors, then 15 eye colors.
+		var sheets = {}, skinColor = null, colors = null;
+		var loadImage = function(name) {
+			return new Promise(function(resolve, reject) {
+				var picture = new Image();
+				picture.onload = function() { resolve(picture); };
+				picture.onerror = function() { reject(new Error("Could not load " + name)); };
+				picture.src = new URL("images/" + name + ".png", document.baseURI).href;
+			});
+		};
+		var readPixels = function(picture, y, height) {
+			var canvas = document.createElement("canvas");
+			canvas.width = picture.width;
+			canvas.height = height;
+			canvas.getContext("2d").drawImage(picture, 0, -y);
+			return canvas;
+		};
+		var tint = function(canvas, row) {
+			var context = canvas.getContext("2d"),
+				pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+			for (var i = 0; i < pixels.data.length; i += 4) {
+				var from = (row * 128 + (pixels.data[i] >> 1)) * 4;
+				for (var c = 0; c < 3; c++) pixels.data[i + c] = colors[from + c];
+			}
+			context.putImageData(pixels, 0, 0);
+			return canvas;
+		};
+		var paintLook = function(key, colorData) {
+			var picture = sheets[key];
+			if (key.indexOf("player-hair-") === 0) return tint(readPixels(picture, 0, picture.height), 5 + colorData[0].color);
+			var half = picture.height / 2,
+				canvas = tint(readPixels(picture, half, half), 49 + colorData[1].color),
+				skin = skinColor || prodigy.gameContainer.get("76b-6ae2").player.appearance.getSkinColor();
+			canvas.getContext("2d").drawImage(tint(readPixels(picture, 0, half), skin === 14 ? 5 : skin - 1), 0, 0);
+			return canvas;
+		};
+		var sheetsLoaded = Promise.all([ loadImage("look-colors").then(function(picture) {
+			colors = readPixels(picture, 0, picture.height).getContext("2d").getImageData(0, 0, picture.width, picture.height).data;
+		}) ].concat(window.offlineLooks.filter(function(look) { return look.metadata.parts; }).map(function(look) {
+			return loadImage("parts-" + look.type + "-" + look.ID).then(function(picture) {
+				sheets["player-" + look.type + "-" + look.ID] = picture;
+			});
+		})));
+		var colorizer = prodigy.colorReplaceController,
+			colorize = colorizer.getColorReplacedSprite;
+		colorizer.getColorReplacedSprite = function(key, colorData, callback) {
+			var self = this, args = arguments;
+			if (key === "player-head-1") skinColor = colorData[0].color;
+			var match = /^player-(face|hair)-(\d+)$/.exec(key),
+				look = match && items.getItem(match[1], Number(match[2]));
+			if (!look || !look.metadata.parts) return colorize.apply(self, args);
+			var skin = skinColor;
+			sheetsLoaded.then(function() {
+				skinColor = skin;
+				var sprite = prodigy.create.sprite(0, 0);
+				// The pieces have two pixels for each pixel of the old art.
+				sprite.texture = new PIXI.Texture(new PIXI.BaseTexture(paintLook(key, colorData), {
+					resolution: 2, scaleMode: PIXI.SCALE_MODES.LINEAR
+				}));
+				Object.defineProperty(sprite, "smoothed", { get: function() { return true; }, set: function() {} });
+				callback(sprite);
+			}, function(error) {
+				console.error(error);
+				colorize.apply(self, args);
+			});
+		};
 		// The stylist and house shops in 4-10-0 charge the price from the item instead of the shop's.
 		[ "hair", "hairColor", "eyeColor", "skinColor", "gender", "face", "dormbg" ].forEach(function(type) {
 			items.data[type].forEach(function(look) {
