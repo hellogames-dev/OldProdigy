@@ -199,7 +199,7 @@ window.offlineShops = {
 			{ label: "Eyes", icon: ["icon-face", 2], items: [["eyeColor", 1, 1], ["eyeColor", 2, 1], ["eyeColor", 3, 1], ["eyeColor", 4, 1], ["eyeColor", 5, 1], ["eyeColor", 6, 1], ["eyeColor", 7, 1], ["eyeColor", 8, 1], ["eyeColor", 9, 1], ["eyeColor", 10, 1], ["eyeColor", 11, 1], ["eyeColor", 12, 1], ["eyeColor", 13, 1], ["eyeColor", 14, 1], ["eyeColor", 15, 1]] },
 			{ label: "Skin", icon: ["icon-face", 3], items: [["skinColor", 1, 1], ["skinColor", 2, 1], ["skinColor", 3, 1], ["skinColor", 4, 1], ["skinColor", 5, 1], ["skinColor", 14, 1]] },
 			{ label: "Gender", icon: ["icon-gender", 1], items: [["gender", 1, 1], ["gender", 2, 1]] },
-			{ label: "Face", icon: ["icon-face", 1], items: [["face", 1, 1], ["face", 2, 1], ["face", 3, 1], ["face", 4, 1], ["face", 5, 1], ["face", 6, 1], ["face", 7, 1], ["face", 8, 1], ["face", 9, 1], ["face", 10, 1], ["face", 11, 1], ["face", 12, 1], ["face", 13, 1], ["face", 14, 1], ["face", 15, 1], ["face", 16, 1], ["face", 17, 1], ["face", 18, 1]] }
+			{ label: "Face", icon: ["icon-face", 1], items: [["face", 1, 1], ["face", 2, 1], ["face", 3, 1], ["face", 4, 1], ["face", 5, 1], ["face", 6, 1], ["face", 7, 1], ["face", 8, 1], ["face", 9, 1], ["face", 10, 1], ["face", 11, 1], ["face", 12, 1], ["face", 13, 1], ["face", 14, 1], ["face", 15, 1], ["face", 16, 1], ["face", 17, 1], ["face", 18, 1], ["face", 101, 1]] }
 		]
 	},
 	21: {
@@ -270,7 +270,7 @@ window.offlineShops = {
 			{ label: "Eyes", icon: ["icon-face", 2], items: [["eyeColor", 1, 1], ["eyeColor", 2, 1], ["eyeColor", 3, 1], ["eyeColor", 4, 1], ["eyeColor", 5, 1], ["eyeColor", 6, 1], ["eyeColor", 7, 1], ["eyeColor", 8, 1], ["eyeColor", 9, 1], ["eyeColor", 10, 1], ["eyeColor", 11, 1], ["eyeColor", 12, 1], ["eyeColor", 13, 1], ["eyeColor", 14, 1], ["eyeColor", 15, 1]] },
 			{ label: "Skin", icon: ["icon-face", 3], items: [["skinColor", 1, 1], ["skinColor", 2, 1], ["skinColor", 3, 1], ["skinColor", 4, 1], ["skinColor", 5, 1], ["skinColor", 14, 1]] },
 			{ label: "Gender", icon: ["icon-gender", 1], items: [["gender", 1, 1], ["gender", 2, 1]] },
-			{ label: "Face", icon: ["icon-face", 1], items: [["face", 1, 1], ["face", 2, 1], ["face", 3, 1], ["face", 4, 1], ["face", 5, 1], ["face", 6, 1], ["face", 7, 1], ["face", 8, 1], ["face", 9, 1], ["face", 10, 1], ["face", 11, 1], ["face", 12, 1], ["face", 13, 1], ["face", 14, 1], ["face", 15, 1], ["face", 16, 1], ["face", 17, 1], ["face", 18, 1]] }
+			{ label: "Face", icon: ["icon-face", 1], items: [["face", 1, 1], ["face", 2, 1], ["face", 3, 1], ["face", 4, 1], ["face", 5, 1], ["face", 6, 1], ["face", 7, 1], ["face", 8, 1], ["face", 9, 1], ["face", 10, 1], ["face", 11, 1], ["face", 12, 1], ["face", 13, 1], ["face", 14, 1], ["face", 15, 1], ["face", 16, 1], ["face", 17, 1], ["face", 18, 1], ["face", 101, 1]] }
 		]
 	},
 	40: {

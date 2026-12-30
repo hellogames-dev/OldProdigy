@@ -636,9 +636,13 @@
 			items.data[look.type].push(look);
 			items.itemMap[look.type + "-" + look.ID] = look;
 		});
-		items.getItem("hair", 53).metadata.fullURL = new URL("images/no-hair.png", document.baseURI).href;
-		prodigy.assets.appendAssets({
-			"icon-hair-53": { type: "sprite", fullURL: new URL("images/icon-no-hair.png", document.baseURI).href }
+		// The pictures for these two are in this folder instead of on Prodigy's server.
+		[ [ "hair", 53, "no-hair" ], [ "face", 101, "face-lines" ] ].forEach(function(look) {
+			var assets = {},
+				image = function(name) { return new URL("images/" + name + ".png", document.baseURI).href; };
+			items.getItem(look[0], look[1]).metadata.fullURL = image(look[2]);
+			assets["icon-" + look[0] + "-" + look[1]] = { type: "sprite", fullURL: image("icon-" + look[2]) };
+			prodigy.assets.appendAssets(assets);
 		});
 		// Every look is free.
 		var LOOKS = [ "hair", "hairColor", "eyeColor", "skinColor", "gender", "face" ];

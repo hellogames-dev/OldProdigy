@@ -4,6 +4,7 @@
  * Six newer hairstyles (Jellyfish, Star Buns, Franken Crop, Franken Bride, Double Moon Twist, Lunar Top Bun)
  * and two faces (Wild, Bright) are left out: they were only drawn for Prodigy's newer wizards.
  * Hair colors 31-44 have no real color values in that data, so their colors are a guess based on the name.
+ * Face 101 is not from Prodigy: it is a redrawing in the old style of a newer face, from a description.
  */
 window.offlineLooks = [
 	{"ID": 28, "type": "hairColor", "gender": 0, "data": {"name": "Lime", "member": 0, "price": 0, "flavorText": "Buying this will make your hair look like a delicious key lime pie!", "colors": [[38, 109, 62], [80, 200, 96], [97, 216, 100], [236, 239, 109]]}, "metadata": {"v": 1, "type": "singleImage", "vIcon": 1}, "name": "Lime"},
@@ -24,6 +25,7 @@ window.offlineLooks = [
 	{"ID": 43, "type": "hairColor", "gender": 0, "data": {"name": "Puppet Purple", "member": 0, "price": 0, "flavorText": "Changes your look!", "colors": [[58, 20, 92], [104, 40, 154], [150, 72, 206], [196, 130, 240]]}, "metadata": {"v": 1, "type": "singleImage", "vIcon": 1}, "name": "Puppet Purple"},
 	{"ID": 44, "type": "hairColor", "gender": 0, "data": {"name": "Darkside Blue", "member": 0, "price": 0, "flavorText": "Changes your look!", "colors": [[10, 22, 58], [20, 48, 118], [36, 84, 180], [84, 144, 232]]}, "metadata": {"v": 1, "type": "singleImage", "vIcon": 1}, "name": "Darkside Blue"},
 	{"ID": 14, "type": "skinColor", "gender": 0, "data": {"name": "Skin Tone 6", "member": 0, "price": 0, "flavorText": "Buying this will change your skin tone!", "colors": [[63, 31, 23], [63, 31, 23]]}, "metadata": {"faceColor": 3, "v": 1, "type": "singleImage", "vIcon": 1}, "name": "Skin Tone 6"},
+	{"ID": 101, "type": "face", "gender": 0, "data": {"name": "Cheek Lines", "member": 0, "price": 0, "flavorText": "Buying this will change your face style!"}, "metadata": {"type": "sprite"}, "name": "Cheek Lines"},
 	{"ID": 53, "type": "hair", "gender": 0, "data": {"name": "No Hair Thanks", "member": 0, "price": 0, "flavorText": "Buying this will change your hair style!"}, "metadata": {"type": "sprite", "x": -6, "y": -37, "pivot": {"x": 56, "y": 43}}, "name": "No Hair Thanks"}
 ];
 
