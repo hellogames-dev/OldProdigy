@@ -644,9 +644,8 @@
 			assets["icon-" + look[0] + "-" + look[1]] = { type: "sprite", fullURL: image("icon-" + look[2]) };
 			prodigy.assets.appendAssets(assets);
 		});
-		// Every look is free.
-		var LOOKS = [ "hair", "hairColor", "eyeColor", "skinColor", "gender", "face" ];
-		LOOKS.forEach(function(type) {
+		// The stylist and house shops in 4-10-0 charge the price from the item instead of the shop's.
+		[ "hair", "hairColor", "eyeColor", "skinColor", "gender", "face", "dormbg" ].forEach(function(type) {
 			items.data[type].forEach(function(look) {
 				look.data.price = 0;
 				if (!look.data.name) look.data.name = window.offlineHairNames[look.ID] || "Classic Style " + look.ID;
@@ -681,18 +680,25 @@
 			}
 		};
 
-		// A shop with items that cost nothing is rejected as invalid, so looks become free after that check.
+		// A shop with items that cost nothing is rejected as invalid, so everything becomes free after that check.
 		var shops = services.get("6c7-f3d1"),
 			getStore = shops.getStore;
 		shops.getStore = function() {
 			return getStore.apply(shops, arguments).then(function(result) {
 				if (result[1]) result[1].getPages().forEach(function(page) {
 					page.getStoreItems().forEach(function(item) {
-						if (LOOKS.indexOf(item.getType()) >= 0) item.getCost()[0].setAmount(0);
+						item.getCost()[0].setAmount(0);
 					});
 				});
 				return result;
 			});
+		};
+
+		// Paying 0 of a currency would otherwise use up the last one you have.
+		var backpack = Object.getPrototypeOf(player().backpack),
+			consume = backpack.consume;
+		backpack.consume = function(type, id, amount) {
+			if (amount !== 0) return consume.apply(this, arguments);
 		};
 
 		// Every service that talked to the "cortex" server: character, bounties, loadouts, runes, battles.

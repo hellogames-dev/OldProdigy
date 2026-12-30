@@ -2,9 +2,11 @@
  * Shop stock. Prodigy kept this on its store server, which is gone.
  *
  * Shops 1-21 are the original stock and prices, from the store data shipped with 1-60-0.
- * The stylists (20 and 38) sell every look, including offline-looks.js. Looks are free, whatever the price here.
+ * The stylists (20 and 38) sell every look, including offline-looks.js.
  * Marbles, titan gear, houses, 35 (Academy) and 47 (Crystal Cafe) use prices from the 4-10-0 item data.
  * 23-25, 37 and 40-44 are a reconstruction: the items are real, but their stock lists and prices are not.
+ *
+ * Everything is free: offline-server.js sets the prices to 0. Remove its "everything becomes free" part to use these.
  *
  * Items are [type, ID, price in the shop's currency]. Avatars are [atlas, frame, x, y, scale].
  */
