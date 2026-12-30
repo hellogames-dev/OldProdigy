@@ -85,6 +85,18 @@
 			player().state.set(RUNE_STATE, runeData());
 		}
 
+		// Saves from versions that did not store runes can say the island intro is finished with no
+		// runes to show for it. The intro then locks up after the Ancient sends the player back, so
+		// let it run again: it hands out the first rune.
+		var initializeBreadcrumbs = prodigy.initializeBreadcrumbs;
+		prodigy.initializeBreadcrumbs = function() {
+			initializeBreadcrumbs.apply(prodigy, arguments);
+			var names = load(11).a;
+			if (runeData().inventory.orb.length === 0) {
+				prodigy.breadcrumbManager.resetBreadcrumb(names.FEATURE_ELEMENTAL_GUARDIAN, names.BREADCRUMB_EG_FTUE_COMPLETED);
+			}
+		};
+
 		function addRune(id, quantity) {
 			var runes = runeData().inventory.orb,
 				owned = _.find(runes, { ID: id });
