@@ -636,12 +636,14 @@
 			items.data[look.type].push(look);
 			items.itemMap[look.type + "-" + look.ID] = look;
 		});
-		// The pictures for these two are in this folder instead of on Prodigy's server.
-		[ [ "hair", 53, "no-hair" ], [ "face", 101, "face-lines" ] ].forEach(function(look) {
-			var assets = {},
+		// The pictures for faces and hairstyles are in this folder instead of on Prodigy's server.
+		window.offlineLooks.forEach(function(look) {
+			if (look.metadata.type !== "sprite") return;
+			var name = look.type + "-" + look.ID,
+				assets = {},
 				image = function(name) { return new URL("images/" + name + ".png", document.baseURI).href; };
-			items.getItem(look[0], look[1]).metadata.fullURL = image(look[2]);
-			assets["icon-" + look[0] + "-" + look[1]] = { type: "sprite", fullURL: image("icon-" + look[2]) };
+			items.getItem(look.type, look.ID).metadata.fullURL = image(name);
+			assets["icon-" + name] = { type: "sprite", fullURL: image("icon-" + name) };
 			prodigy.assets.appendAssets(assets);
 		});
 		// The stylist and house shops in 4-10-0 charge the price from the item instead of the shop's.
