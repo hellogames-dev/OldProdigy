@@ -16,6 +16,15 @@
 	var RUNE_STATE = "elementalGuardian-offline",
 		ARENA_STATE = "offlineArena",
 		LOADOUT_COUNT = 3,
+		// Newer gear that no shop or quest hands out. Everyone has it from the start; change the list to give other items.
+		STARTER_GEAR = [
+			// Swift, Alpine, Blizzard, Cavern, Prospector, Ruin Explorer, Ruin Dweller
+			[ "hat", [ 176, 177, 178, 180, 181, 185, 197 ] ],
+			[ "outfit", [ 142, 146, 143, 145, 144, 147, 160 ] ],
+			[ "boots", [ 79, 80, 81, 82, 83, 91 ] ],
+			// Swift Scepter, Ice Sickle, Blizzard Buster, Ancient Scepter, Ruin Dweller Wand
+			[ "weapon", [ 175, 176, 177, 178, 194 ] ]
+		],
 		SLOTS_PER_UNIT = 3,
 		BOUNTY_COUNT = 3,
 		MEMBER_BOUNTY_COUNT = 1,
@@ -110,12 +119,32 @@
 			player().state.set(RUNE_STATE, runeData());
 		}
 
+		function addStarterGear() {
+			var backpack = player().backpack;
+			STARTER_GEAR.forEach(function(gear) {
+				gear[1].forEach(function(id) {
+					if (!backpack.hasItem(gear[0], id)) backpack.add(gear[0], id);
+				});
+			});
+		}
+
+		// The tutorial starts with an empty backpack.
+		var wizard = Object.getPrototypeOf(player()),
+			resetAccount = wizard.resetAccount;
+		wizard.resetAccount = function() {
+			var result = resetAccount.apply(this, arguments);
+			addStarterGear();
+			return result;
+		};
+
 		// Saves from versions that did not store runes can say the island intro is finished with no
 		// runes to show for it. The intro then locks up after the Ancient sends the player back, so
 		// let it run again: it hands out the first rune.
 		var initializeBreadcrumbs = prodigy.initializeBreadcrumbs;
 		prodigy.initializeBreadcrumbs = function() {
 			initializeBreadcrumbs.apply(prodigy, arguments);
+			// This runs whenever a wizard enters the game: new ones, offline mode and loaded saves.
+			addStarterGear();
 			var names = load(9).a;
 			if (runeData().inventory.orb.length === 0) {
 				prodigy.breadcrumbManager.resetBreadcrumb(names.FEATURE_ELEMENTAL_GUARDIAN, names.BREADCRUMB_EG_FTUE_COMPLETED);
