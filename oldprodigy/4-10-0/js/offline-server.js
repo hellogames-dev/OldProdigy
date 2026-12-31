@@ -5,7 +5,7 @@
  * gone. The battle engine, bounty generator and loot tables they used are still inside
  * game.min.js, so this file answers the same requests locally using that code.
  *
- * Trophy goals, opponent strength and season prizes were only on the servers, so the
+ * Trophy goals, opponent strength and the content of the chests were only on the servers, so the
  * numbers in SEASON and TROPHIES are a reconstruction. Change them there.
  *
  * Progress is kept in player.state, so it is part of the exported character save.
@@ -28,18 +28,34 @@
 		TROPHIES = { win: 30, loss: 15 },
 		OPPONENT_SKILL = { bronze: 4, silver: 6, gold: 8 },
 		CHEST = { member: 0, bronze: 1, silver: 2, gold: 3 },
+		// Within a league, 3 is the lowest division and 1 the highest. The gear and trophies are what Prodigy gave for
+		// each division; the trophy goals are not known.
 		SEASON = [
-			{ league: "bronze", division: "bronze-1", name: "Bronze 1", trophies: 0 },
-			{ league: "bronze", division: "bronze-2", name: "Bronze 2", trophies: 150, prize: { type: "follow", ID: 193 } },
-			{ league: "bronze", division: "bronze-3", name: "Bronze 3", trophies: 300, prize: { type: "dorm", ID: 202 } },
-			{ league: "silver", division: "silver-1", name: "Silver 1", trophies: 500, prize: { type: "dorm", ID: 208 } },
-			{ league: "silver", division: "silver-2", name: "Silver 2", trophies: 750, prize: { type: "dorm", ID: 204 } },
-			{ league: "silver", division: "silver-3", name: "Silver 3", trophies: 1000, prize: { type: "weapon", ID: 197 } },
-			{ league: "gold", division: "gold-1", name: "Gold 1", trophies: 1300, prize: { type: "dorm", ID: 209 } },
-			{ league: "gold", division: "gold-2", name: "Gold 2", trophies: 1650, prize: { type: "dorm", ID: 206 } },
-			{ league: "gold", division: "gold-3", name: "Gold 3", trophies: 2000, prize: { type: "outfit", ID: 161 } }
+			{ league: "bronze", division: "bronze-3", name: "Bronze 3", trophies: 0, prizes: [ [ "hat", 198 ] ] },
+			{ league: "bronze", division: "bronze-2", name: "Bronze 2", trophies: 150, prizes: [ [ "outfit", 163 ] ] },
+			{ league: "bronze", division: "bronze-1", name: "Bronze 1", trophies: 300, prizes: [ [ "boots", 92 ], [ "weapon", 195 ], [ "dorm", 208 ] ] },
+			{ league: "silver", division: "silver-3", name: "Silver 3", trophies: 500, prizes: [ [ "hat", 199 ] ] },
+			{ league: "silver", division: "silver-2", name: "Silver 2", trophies: 750, prizes: [ [ "outfit", 162 ] ] },
+			{ league: "silver", division: "silver-1", name: "Silver 1", trophies: 1000, prizes: [ [ "boots", 94 ], [ "weapon", 197 ], [ "dorm", 209 ] ] },
+			{ league: "gold", division: "gold-3", name: "Gold 3", trophies: 1300, prizes: [ [ "hat", 200 ] ] },
+			{ league: "gold", division: "gold-2", name: "Gold 2", trophies: 1650, prizes: [ [ "outfit", 161 ] ] },
+			{ league: "gold", division: "gold-1", name: "Gold 1", trophies: 2000, prizes: [ [ "boots", 93 ], [ "weapon", 196 ], [ "dorm", 210 ] ] }
 		],
-		TOP_CHEST = { trophies: 2400, prize: { type: "dorm", ID: 210 } },
+		// The other prizes of the season, for the chests halfway to the next division. Which chest had which is a guess.
+		HALFWAY_PRIZES = [
+			[ [ "follow", 193 ] ],
+			[ [ "dorm", 202 ] ],
+			[ [ "follow", 196 ], [ "dorm", 203 ] ],
+			[ [ "follow", 194 ] ],
+			[ [ "dorm", 204 ] ],
+			[ [ "dorm", 205 ] ],
+			[ [ "dorm", 206 ] ],
+			[ [ "follow", 198 ], [ "dorm", 207 ] ],
+			[ [ "follow", 195 ] ]
+		],
+		TOP_CHEST = { trophies: 2400, prizes: [ [ "follow", 199 ], [ "item", 159 ] ] },
+		// Goes up when the prizes change.
+		PRIZE_LIST = 2,
 		LEADERBOARD_SIZE = 30;
 
 	window.installOfflineServer = function(prodigy) {
@@ -690,8 +706,8 @@
 			}
 		};
 
-		// Newer looks for the stylist, from offline-looks.js.
-		window.offlineLooks.forEach(function(look) {
+		// Newer looks for the stylist, from offline-looks.js, and arena prizes, from offline-items.js.
+		window.offlineItems.concat(window.offlineLooks).forEach(function(look) {
 			if (items.getItem(look.type, look.ID)) return;
 			items.data[look.type].push(look);
 			items.itemMap[look.type + "-" + look.ID] = look;
@@ -827,8 +843,19 @@
 					trophies: { current: 0, highscore: 0, newlyEarned: { fromVictory: 0, fromDefeat: 0 } },
 					wins: 0,
 					losses: 0,
-					rewardsReceived: rewards().map(_.constant(0))
+					rewardsReceived: rewards().map(_.constant(0)),
+					prizeList: PRIZE_LIST
 				};
+				player().state.set(ARENA_STATE, saved);
+			}
+			if (saved.prizeList !== PRIZE_LIST) {
+				// Older saves had the divisions the wrong way around, with other prizes. Whoever was called Silver 1 or
+				// Gold 1 stays that, and all chests can be opened again for the right prizes.
+				var goal = saved.trophies.highscore >= 1300 ? 2000 : saved.trophies.highscore >= 500 ? 1000 : 0;
+				saved.trophies.highscore = Math.max(saved.trophies.highscore, goal);
+				saved.trophies.current = Math.max(saved.trophies.current, goal);
+				saved.rewardsReceived = rewards().map(_.constant(0));
+				saved.prizeList = PRIZE_LIST;
 				player().state.set(ARENA_STATE, saved);
 			}
 			// Trophies and prizes are kept; an ended season just starts another round.
@@ -844,11 +871,12 @@
 		// The first chest of a league marks the start of its road on the Season Progress screen.
 		function rewards() {
 			var list = [];
-			SEASON.concat({ trophies: TOP_CHEST.trophies, league: "gold", prize: TOP_CHEST.prize }).forEach(function(step, index, all) {
-				list.push({ requiredTrophies: step.trophies, chestType: CHEST[step.league], prize: step.prize, league: step.league });
+			SEASON.concat({ trophies: TOP_CHEST.trophies, league: "gold", prizes: TOP_CHEST.prizes }).forEach(function(step, index, all) {
+				list.push({ requiredTrophies: step.trophies, chestType: CHEST[step.league], prizes: step.prizes, league: step.league });
 				if (all[index + 1]) list.push({
 					requiredTrophies: Math.round((step.trophies + all[index + 1].trophies) / 2),
 					chestType: CHEST.member,
+					prizes: HALFWAY_PRIZES[index],
 					league: step.league
 				});
 			});
@@ -872,7 +900,12 @@
 						id: league,
 						name: _.capitalize(league),
 						divisions: steps.map(function(step) {
-							return { id: step.division, name: step.name, requiredTrophies: step.trophies };
+							return {
+								id: step.division,
+								name: step.name,
+								requiredTrophies: step.trophies,
+								rewards: step.prizes.map(function(prize) { return { itemType: prize[0], itemID: prize[1] }; })
+							};
 						})
 					};
 				}),
@@ -920,8 +953,8 @@
 			if (saved.rewardsReceived[request.chestIndex] || saved.trophies.highscore < reward.requiredTrophies) throw new Error("Chest is not available");
 			if (reward.chestType !== CHEST.member) {
 				loot = rollLoot({ bronze: 28, silver: 29, gold: 30 }[reward.league]);
-				if (reward.prize) loot.push({ type: reward.prize.type, ID: reward.prize.ID, quantity: 1 });
 			} else loot = rollLoot(32 + Math.min(runeData().egInfo.tier, 6));
+			reward.prizes.forEach(function(prize) { loot.push({ type: prize[0], ID: prize[1], quantity: 1 }); });
 			loot.forEach(function(item) {
 				if (item.type === "orb") addRune(item.ID, item.quantity);
 			});
