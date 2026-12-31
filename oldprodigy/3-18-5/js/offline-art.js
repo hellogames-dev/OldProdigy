@@ -45,7 +45,11 @@ window.installOfflineArt = function(options) {
 		if (!renderer || !renderer.gl || renderer.resolution === resolution) return;
 		renderer.resolution = resolution;
 		if (!legacy) PIXI.settings.FILTER_RESOLUTION = resolution;
+		// Resizing also sets the size on the page to 1280x720, which would undo that the game fills the window.
+		var style = game.canvas.style, width = style.width, height = style.height;
 		renderer.resize(game.width, game.height);
+		style.width = width;
+		style.height = height;
 	}
 	setInterval(updateResolution, 500);
 
