@@ -5,6 +5,19 @@
  * rig. This does the same: the pieces are in images/parts-*.png, the color table is images/look-colors.png and the
  * animations are in offline-faces.js. It also makes the game draw at a higher resolution on bigger screens.
  */
+
+// The game measures its texts and then puts them in place. It expects them to have one pixel per game pixel, so they
+// must not follow the higher resolution that is used below, or they end up beside where they belong.
+if (window.PIXI) {
+	Object.defineProperty(PIXI.Text.prototype, "_autoResolution", { get: function() { return false; }, set: function() {} });
+} else {
+	var setTextStyle = Phaser.Text.prototype.setStyle;
+	Phaser.Text.prototype.setStyle = function() {
+		this._res = 1;
+		return setTextStyle.apply(this, arguments);
+	};
+}
+
 window.installOfflineArt = function(options) {
 	var prodigy = options.prodigy,
 		items = options.items,
@@ -35,14 +48,6 @@ window.installOfflineArt = function(options) {
 		renderer.resize(game.width, game.height);
 	}
 	setInterval(updateResolution, 500);
-	if (legacy) {
-		// Texts would pick up the higher resolution too, but the menus measure them as if they did not.
-		var setStyle = Phaser.Text.prototype.setStyle;
-		Phaser.Text.prototype.setStyle = function() {
-			this._res = 1;
-			return setStyle.apply(this, arguments);
-		};
-	}
 
 	// Heads in the world are flattened to a picture with one pixel per old pixel. Leave the new looks out of that.
 	var cacheAsBitmap = options.utils.cacheAsBitmap;
